@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { parseApiError } from '@/api/errors';
 import { ErrorBanner } from '@/components/ui/ErrorBanner';
+import { Opciones } from '@/components/ui/Opciones';
 import { colors, radius, shadow } from '@/constants/theme';
 import { salaService } from '@/services/salaService';
 import type { Cama, Sala } from '@/types/sala';
@@ -11,8 +12,10 @@ import type { Cama, Sala } from '@/types/sala';
 import { CamaCard } from './CamaCard';
 
 // Tablero de la sala: un resumen arriba y una tarjeta por cama.
+// Si el usuario puede ver varias salas, elige cuál mirar.
 export function TableroCamas() {
   const [salas, setSalas] = useState<Sala[] | null>(null);
+  const [salaId, setSalaId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const cargar = useCallback(() => {
@@ -35,28 +38,27 @@ export function TableroCamas() {
     return <Text style={styles.empty}>Todavía no hay salas cargadas. Las crea el administrador.</Text>;
   }
 
-  return (
-    <>
-      {salas.map((sala) => {
-        const camas = ordenar(sala.camas ?? []);
-        return (
-          <View key={sala.id} style={styles.sala}>
-            {salas.length > 1 ? <Text style={styles.salaNombre}>{sala.nombre}</Text> : null}
-            <Resumen camas={camas} />
-            {camas.map((cama) => (
-              <CamaCard key={cama.id} cama={cama} sala={sala.nombre} onCambio={cargar} />
-            ))}
-          </View>
-        );
-      })}
-    </>
-  );
-}
+  const sala = salas.find((s) => s.id === salaId) ?? salas[0];
+  const camas = [...(sala.camas ?? [])].sort((a, b) => a.numero - b.numero);
 
-// Primero las ocupadas, después las que hay que liberar y al final las libres.
-function ordenar(camas: Cama[]): Cama[] {
-  const orden = (c: Cama) => (c.paciente ? 0 : c.estado === 'libre' ? 2 : 1);
-  return [...camas].sort((a, b) => orden(a) - orden(b) || a.numero - b.numero);
+  return (
+    <View style={styles.sala}>
+      {salas.length > 1 ? (
+        <Opciones
+          label="Sala"
+          opciones={salas.map((s) => ({ valor: s.id, texto: s.nombre }))}
+          valor={sala.id}
+          onChange={setSalaId}
+        />
+      ) : (
+        <Text style={styles.salaNombre}>Sala {sala.nombre}</Text>
+      )}
+      <Resumen camas={camas} />
+      {camas.map((cama) => (
+        <CamaCard key={cama.id} cama={cama} sala={sala.nombre} onCambio={cargar} />
+      ))}
+    </View>
+  );
 }
 
 function Resumen({ camas }: { camas: Cama[] }) {
