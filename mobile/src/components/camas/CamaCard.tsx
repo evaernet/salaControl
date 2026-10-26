@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthContext';
 import { AISLAMIENTOS, ESTADOS_CAMA } from '@/constants/camas';
-import { colors, radius, shadow } from '@/constants/theme';
+import { colors, radius, borde } from '@/constants/theme';
 import { salaService } from '@/services/salaService';
 import type { Cama } from '@/types/sala';
 import { diaDeInternacion, edad } from '@/utils/fechas';
@@ -32,11 +32,9 @@ export function CamaCard({ cama, sala, onCambio }: CamaCardProps) {
     <Pressable
       onPress={() => router.push({ pathname: '/sala/paciente/[id]', params: { id: paciente.id } })}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, { borderLeftColor: colors.brand }, pressed && styles.pressed]}
     >
-      <View style={[styles.numero, { backgroundColor: colors.brand }]}>
-        <Text style={[styles.numeroTexto, { color: colors.white }]}>{cama.numero}</Text>
-      </View>
+      <Text style={styles.numero}>{cama.numero}</Text>
       <View style={styles.info}>
         <Text style={styles.nombre} numberOfLines={1}>
           {paciente.apellido}, {paciente.nombre}
@@ -83,10 +81,8 @@ function CamaSinPaciente({ cama, sala, onCambio }: CamaCardProps) {
   }
 
   return (
-    <View style={[styles.card, styles.cardVacia]}>
-      <View style={[styles.numero, { borderColor: color, borderWidth: 2 }]}>
-        <Text style={[styles.numeroTexto, { color }]}>{cama.numero}</Text>
-      </View>
+    <View style={[styles.card, styles.cardVacia, { borderLeftColor: color }]}>
+      <Text style={[styles.numero, { color: colors.muted }]}>{cama.numero}</Text>
       <Text style={[styles.estado, { color }]}>{label}</Text>
       {cama.estado !== 'libre' ? (
         <Pressable onPress={marcarLibre} disabled={guardando} style={styles.accion} hitSlop={6}>
@@ -123,7 +119,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius,
     padding: 12,
-    ...shadow,
+    ...borde,
+    borderLeftWidth: 5,
   },
   pressed: {
     backgroundColor: colors.brandSoft,
@@ -132,15 +129,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   numero: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  numeroTexto: {
-    fontSize: 20,
-    fontWeight: '800',
+    width: 32,
+    fontSize: 22,
+    fontWeight: '700',
+    color: colors.text,
   },
   info: {
     flex: 1,

@@ -30,13 +30,10 @@ export const spacing = {
   xl: 24,
 };
 
-export const radius = 12;
+export const radius = 8;
 
-// Sombra suave para las tarjetas.
-export const shadow = {
-  shadowColor: colors.brandDark,
-  shadowOpacity: 0.08,
-  shadowRadius: 8,
-  shadowOffset: { width: 0, height: 2 },
-  elevation: 2,
+// Las tarjetas se separan del fondo con un borde fino.
+export const borde = {
+  borderWidth: 1,
+  borderColor: colors.line,
 };

@@ -41,7 +41,6 @@ export function PanelTitle() {
         )}
       </Pressable>
 
-      <Text style={styles.app}>SalaControl</Text>
       <Text style={styles.title} accessibilityRole="header">
         Hola, {user.nombre}
       </Text>
@@ -57,24 +56,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 16,
   },
-  app: {
-    fontSize: 13,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-    color: colors.accent,
-  },
   title: {
-    marginTop: 4,
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700',
-    textAlign: 'center',
     color: colors.white,
+    marginRight: 40,
   },
   subtitle: {
     marginTop: 2,
     fontSize: 14,
-    textAlign: 'center',
     color: colors.brandSoft,
   },
 });

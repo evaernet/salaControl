@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { ErrorBanner } from '@/components/ui/ErrorBanner';
 import { Screen } from '@/components/ui/Screen';
 import { TextField } from '@/components/ui/TextField';
-import { colors, radius, shadow } from '@/constants/theme';
+import { colors, radius, borde } from '@/constants/theme';
 import { salaService } from '@/services/salaService';
 import type { Sala } from '@/types/sala';
 
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     borderRadius: radius,
     padding: 16,
     marginBottom: 8,
-    ...shadow,
+    ...borde,
   },
   title: {
     fontSize: 17,

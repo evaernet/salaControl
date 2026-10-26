@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { parseApiError } from '@/api/errors';
 import { ErrorBanner } from '@/components/ui/ErrorBanner';
 import { Opciones } from '@/components/ui/Opciones';
-import { colors, radius, shadow } from '@/constants/theme';
+import { colors, radius, borde } from '@/constants/theme';
 import { salaService } from '@/services/salaService';
 import type { Cama, Sala } from '@/types/sala';
 
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius,
     paddingVertical: 10,
-    ...shadow,
+    ...borde,
   },
   numeroValor: {
     fontSize: 26,

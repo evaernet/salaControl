@@ -12,7 +12,7 @@ import { ErrorBanner } from '@/components/ui/ErrorBanner';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { Screen } from '@/components/ui/Screen';
 import { AISLAMIENTOS } from '@/constants/camas';
-import { colors, radius, shadow } from '@/constants/theme';
+import { colors, radius, borde } from '@/constants/theme';
 import { pacienteService } from '@/services/pacienteService';
 import { salaService } from '@/services/salaService';
 import type { Paciente } from '@/types/paciente';
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius,
     padding: 16,
-    ...shadow,
+    ...borde,
   },
   nombre: {
     fontSize: 22,
@@ -241,10 +241,9 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   datoTitulo: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '600',
     color: colors.muted,
-    textTransform: 'uppercase',
   },
   datoValor: {
     fontSize: 15,

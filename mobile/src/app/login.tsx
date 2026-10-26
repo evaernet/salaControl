@@ -11,7 +11,7 @@ import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { Screen } from "@/components/ui/Screen";
 import { TextField } from "@/components/ui/TextField";
 import { homeDelRol } from "@/constants/roles";
-import { colors, radius, shadow } from "@/constants/theme";
+import { colors, radius, borde } from "@/constants/theme";
 
 export default function LoginScreen() {
   const { status, user, signIn } = useAuth();
@@ -52,12 +52,11 @@ export default function LoginScreen() {
   const encabezado = (
     <>
       <View style={styles.logo}>
-        <Ionicons name="medkit" size={34} color={colors.brand} />
+        <Ionicons name="medkit" size={36} color={colors.white} />
       </View>
       <Text style={styles.appName} accessibilityRole="header">
         SalaControl
       </Text>
-      <View style={styles.bar} />
       <Text style={styles.subtitle}>Sala de Aislamiento</Text>
     </>
   );
@@ -107,26 +106,14 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   logo: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.white,
-    marginBottom: 10,
+    alignSelf: "center",
+    marginBottom: 6,
   },
   appName: {
-    fontSize: 32,
-    fontWeight: "800",
+    fontSize: 30,
+    fontWeight: "700",
+    textAlign: "center",
     color: colors.white,
-  },
-  bar: {
-    width: 44,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.accent,
-    marginTop: 6,
-    marginBottom: 10,
   },
   subtitle: {
     fontSize: 14,
@@ -139,7 +126,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius,
     padding: 20,
-    ...shadow,
+    ...borde,
   },
   title: {
     fontSize: 20,

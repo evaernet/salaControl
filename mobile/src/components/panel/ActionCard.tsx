@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, shadow } from '@/constants/theme';
+import { colors, radius, borde } from '@/constants/theme';
 
 interface ActionCardProps {
   icon: ComponentProps<typeof Ionicons>['name'];
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius,
     padding: 16,
-    ...shadow,
+    ...borde,
   },
   pressed: {
     backgroundColor: colors.brandSoft,

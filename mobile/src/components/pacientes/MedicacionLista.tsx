@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { ErrorBanner } from '@/components/ui/ErrorBanner';
 import { Opciones } from '@/components/ui/Opciones';
 import { TextField } from '@/components/ui/TextField';
-import { colors, radius, shadow } from '@/constants/theme';
+import { colors, radius, borde } from '@/constants/theme';
 import { pacienteService } from '@/services/pacienteService';
 import type { Medicacion } from '@/types/paciente';
 import { confirmar } from '@/utils/confirm';
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius,
     padding: 16,
-    ...shadow,
+    ...borde,
   },
   titulo: {
     fontSize: 17,

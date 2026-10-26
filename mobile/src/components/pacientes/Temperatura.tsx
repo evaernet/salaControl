@@ -5,7 +5,7 @@ import { parseApiError } from '@/api/errors';
 import { Button } from '@/components/ui/Button';
 import { ErrorBanner } from '@/components/ui/ErrorBanner';
 import { TextField } from '@/components/ui/TextField';
-import { colors, radius, shadow } from '@/constants/theme';
+import { colors, radius, borde } from '@/constants/theme';
 import { pacienteService } from '@/services/pacienteService';
 import type { Control } from '@/types/paciente';
 import { fechaLegible } from '@/utils/fechas';
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius,
     padding: 16,
-    ...shadow,
+    ...borde,
   },
   titulo: {
     fontSize: 17,

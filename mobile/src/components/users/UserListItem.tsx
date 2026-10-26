@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { InactiveBadge, RoleBadge } from '@/components/ui/Badge';
-import { colors, radius, shadow } from '@/constants/theme';
+import { colors, radius, borde } from '@/constants/theme';
 import type { User } from '@/types/user';
 
 export function UserListItem({ user, onPress }: { user: User; onPress: () => void }) {
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     borderRadius: radius,
     paddingVertical: 12,
     paddingHorizontal: 14,
-    ...shadow,
+    ...borde,
   },
   pressed: {
     backgroundColor: colors.brandSoft,

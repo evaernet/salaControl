@@ -9,7 +9,7 @@ import { ErrorBanner } from '@/components/ui/ErrorBanner';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { Screen } from '@/components/ui/Screen';
 import { ESTADOS_CAMA, ESTADOS_LISTA } from '@/constants/camas';
-import { colors, radius, shadow } from '@/constants/theme';
+import { colors, radius, borde } from '@/constants/theme';
 import { salaService } from '@/services/salaService';
 import type { Cama, EstadoCama, Sala } from '@/types/sala';
 import { confirmar } from '@/utils/confirm';
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius,
     padding: 14,
-    ...shadow,
+    ...borde,
   },
   camaHeader: {
     flexDirection: 'row',
