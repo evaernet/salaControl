@@ -136,7 +136,10 @@ export function UserForm({
         error={errores.email}
         autoCapitalize="none"
         keyboardType="email-address"
-        textContentType="emailAddress"
+        // Que el navegador o el celular no completen con los datos de quien está logueado.
+        textContentType="none"
+        autoComplete="off"
+        importantForAutofill="no"
         placeholder="@hospital.gob.ar"
       />
       <TextField
@@ -152,6 +155,8 @@ export function UserForm({
         password
         autoCapitalize="none"
         textContentType="newPassword"
+        autoComplete="new-password"
+        importantForAutofill="no"
       />
 
       <Opciones
