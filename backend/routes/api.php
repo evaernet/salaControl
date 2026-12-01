@@ -3,8 +3,10 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CamaController;
 use App\Http\Controllers\Api\ControlController;
+use App\Http\Controllers\Api\EvolucionController;
 use App\Http\Controllers\Api\MedicacionController;
 use App\Http\Controllers\Api\PacienteController;
+use App\Http\Controllers\Api\PaseController;
 use App\Http\Controllers\Api\SalaController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
@@ -30,9 +32,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/pacientes/{paciente}', [PacienteController::class, 'show']);
         Route::post('/pacientes/{paciente}/controles', [ControlController::class, 'store']);
         Route::post('/medicaciones/{medicacion}/dosis', [MedicacionController::class, 'registrarDosis']);
+
+        // Pase de guardia: lo ven los dos; los pendientes los anota el médico y los tilda quien recibe.
+        Route::get('/salas/{sala}/pase', [PaseController::class, 'show']);
+        Route::put('/pendientes/{pendiente}', [PaseController::class, 'marcarPendiente']);
     });
 
-    // Internar, editar, cambiar de cama, dar el alta e indicar medicación: solo el médico.
+    // Internar, editar, cambiar de cama, dar el alta, indicar medicación, evolucionar y preparar el pase: solo el médico.
     Route::middleware('role:medico')->group(function () {
         Route::post('/pacientes', [PacienteController::class, 'store']);
         Route::put('/pacientes/{paciente}', [PacienteController::class, 'update']);
@@ -41,6 +47,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::post('/pacientes/{paciente}/medicaciones', [MedicacionController::class, 'store']);
         Route::post('/medicaciones/{medicacion}/suspender', [MedicacionController::class, 'suspender']);
+
+        Route::post('/pacientes/{paciente}/evoluciones', [EvolucionController::class, 'store']);
+
+        Route::put('/pacientes/{paciente}/pase', [PaseController::class, 'actualizar']);
+        Route::post('/pacientes/{paciente}/pendientes', [PaseController::class, 'agregarPendiente']);
+        Route::delete('/pendientes/{pendiente}', [PaseController::class, 'borrarPendiente']);
     });
 
     // Lo que sigue es solo para el administrador. Médico y enfermero reciben 403.

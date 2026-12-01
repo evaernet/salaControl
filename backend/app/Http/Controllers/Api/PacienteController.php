@@ -59,6 +59,8 @@ class PacienteController extends Controller
         $paciente->load([
             'cama.sala',
             'controles' => fn ($query) => $query->limit(20)->with('user:id,nombre,apellido'),
+            'evoluciones' => fn ($query) => $query->limit(30)->with('user:id,nombre,apellido'),
+            'pendientes',
             'medicaciones.registros' => fn ($registros) => $registros->where('programada', '>=', now()->subDay())->with('user:id,nombre,apellido'),
         ]);
 

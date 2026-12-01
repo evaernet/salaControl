@@ -12,7 +12,7 @@ class Paciente extends Model
 
     protected $fillable = [
         'cama_id', 'nombre', 'apellido', 'tipo_documento', 'numero_documento', 'fecha_nacimiento', 'peso', 'diagnostico', 'diagnosticos_base',
-        'aislamiento', 'alergias', 'obra_social', 'acompanante_parentesco', 'acompanante', 'acompanante_telefono', 'fecha_ingreso', 'fecha_alta',
+        'aislamiento', 'gravedad', 'contingencia', 'alergias', 'obra_social', 'acompanante_parentesco', 'acompanante', 'acompanante_telefono', 'fecha_ingreso', 'fecha_alta',
     ];
 
     // Las alertas viajan siempre con el paciente.
@@ -47,6 +47,23 @@ class Paciente extends Model
     public function medicaciones()
     {
         return $this->hasMany(Medicacion::class)->orderByDesc('inicio');
+    }
+
+    // Las más nuevas primero.
+    public function evoluciones()
+    {
+        return $this->hasMany(Evolucion::class)->orderByDesc('fecha');
+    }
+
+    public function ultimaEvolucion()
+    {
+        return $this->hasOne(Evolucion::class)->latestOfMany('fecha');
+    }
+
+    // Primero los que faltan hacer.
+    public function pendientes()
+    {
+        return $this->hasMany(Pendiente::class)->orderBy('hecho')->orderBy('id');
     }
 
     // Las otras internaciones del mismo paciente: por documento, o si no tiene,
