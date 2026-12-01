@@ -13,6 +13,7 @@ export default function SalaLayout() {
         <Stack.Screen name="editar" options={{ title: 'Editar paciente' }} />
         <Stack.Screen name="evolucion" options={{ title: 'Nueva evolución' }} />
         <Stack.Screen name="buscar" options={{ title: 'Buscar paciente' }} />
+        <Stack.Screen name="pase" options={{ title: 'Pase de guardia' }} />
       </Stack>
     </RoleGuard>
   );
