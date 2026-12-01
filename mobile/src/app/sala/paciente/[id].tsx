@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { parseApiError } from '@/api/errors';
 import { useAuth } from '@/auth/AuthContext';
 import { Alertas } from '@/components/pacientes/Alertas';
+import { Evoluciones } from '@/components/pacientes/Evoluciones';
 import { MedicacionLista } from '@/components/pacientes/MedicacionLista';
 import { Temperatura } from '@/components/pacientes/Temperatura';
 import { Button } from '@/components/ui/Button';
@@ -150,9 +151,19 @@ export default function PacienteScreen() {
         onCambio={cargar}
       />
 
+      <Evoluciones
+        evoluciones={actual.evoluciones ?? []}
+        puedeEscribir={!!internado && esMedico}
+        onNueva={() => router.push({ pathname: '/sala/evolucion', params: { id: actual.id } })}
+      />
+
       <View style={styles.card}>
         <Dato titulo="Diagnóstico" valor={actual.diagnostico} />
         <Dato titulo="Diagnósticos de base" valor={actual.diagnosticos_base} />
+        <Dato
+          titulo="Documento"
+          valor={actual.numero_documento ? `${actual.tipo_documento} ${actual.numero_documento}` : null}
+        />
         <Dato titulo="Fecha de nacimiento" valor={fechaLegible(actual.fecha_nacimiento)} />
         <Dato titulo="Obra social" valor={actual.obra_social} />
         <Dato
@@ -161,6 +172,25 @@ export default function PacienteScreen() {
         />
         <Dato titulo="Ingreso" valor={fechaLegible(actual.fecha_ingreso)} />
       </View>
+
+      {actual.internaciones_anteriores && actual.internaciones_anteriores.length > 0 ? (
+        <View style={styles.card}>
+          <Text style={styles.datoTitulo}>Otras internaciones</Text>
+          {actual.internaciones_anteriores.map((otra) => (
+            <Pressable
+              key={otra.id}
+              onPress={() => router.push({ pathname: '/sala/paciente/[id]', params: { id: otra.id } })}
+              style={styles.otra}
+            >
+              <Text style={styles.datoValor}>
+                {fechaLegible(otra.fecha_ingreso).slice(0, 10)}
+                {otra.fecha_alta ? ` al ${fechaLegible(otra.fecha_alta).slice(0, 10)}` : ' · internado'}
+              </Text>
+              <Text style={styles.otraDiagnostico}>{otra.diagnostico}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
 
       {internado && esMedico ? (
         <>
@@ -248,6 +278,16 @@ const styles = StyleSheet.create({
   datoValor: {
     fontSize: 15,
     color: colors.text,
+  },
+  otra: {
+    gap: 2,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    paddingVertical: 8,
+  },
+  otraDiagnostico: {
+    fontSize: 14,
+    color: colors.brand,
   },
   camas: {
     flexDirection: 'row',
