@@ -8,8 +8,10 @@ class Paciente extends Model
 {
     const AISLAMIENTOS = ['ninguno', 'contacto', 'gotitas', 'aereo'];
 
+    const DOCUMENTOS = ['DNI', 'Pasaporte', 'Otro'];
+
     protected $fillable = [
-        'cama_id', 'nombre', 'apellido', 'fecha_nacimiento', 'peso', 'diagnostico', 'diagnosticos_base',
+        'cama_id', 'nombre', 'apellido', 'tipo_documento', 'numero_documento', 'fecha_nacimiento', 'peso', 'diagnostico', 'diagnosticos_base',
         'aislamiento', 'alergias', 'obra_social', 'acompanante_parentesco', 'acompanante', 'acompanante_telefono', 'fecha_ingreso', 'fecha_alta',
     ];
 
@@ -45,6 +47,23 @@ class Paciente extends Model
     public function medicaciones()
     {
         return $this->hasMany(Medicacion::class)->orderByDesc('inicio');
+    }
+
+    // Las otras internaciones del mismo paciente: por documento, o si no tiene,
+    // por nombre, apellido y fecha de nacimiento.
+    public function otrasInternaciones()
+    {
+        $query = self::where('id', '!=', $this->id);
+
+        if ($this->numero_documento) {
+            $query->where('tipo_documento', $this->tipo_documento)->where('numero_documento', $this->numero_documento);
+        } else {
+            $query->where('nombre', $this->nombre)
+                ->where('apellido', $this->apellido)
+                ->whereDate('fecha_nacimiento', $this->fecha_nacimiento);
+        }
+
+        return $query->with('cama.sala')->orderByDesc('fecha_ingreso')->get()->each->setAppends([]);
     }
 
     public function estaInternado(): bool

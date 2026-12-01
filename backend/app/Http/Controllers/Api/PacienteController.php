@@ -11,7 +11,49 @@ use Illuminate\Validation\Rule;
 
 class PacienteController extends Controller
 {
-    // Ficha del paciente con su cama, sala, los últimos controles y la medicación.
+    // Búsqueda por nombre, apellido o documento (RF07). Trae internados y dados de alta.
+    public function index(Request $request)
+    {
+        $texto = trim((string) $request->query('buscar', ''));
+
+        if (mb_strlen($texto) < 2) {
+            return [];
+        }
+
+        return Paciente::with('cama.sala')
+            ->where(function ($query) use ($texto) {
+                $query->where('apellido', 'like', "%{$texto}%")
+                    ->orWhere('nombre', 'like', "%{$texto}%")
+                    ->orWhere('numero_documento', 'like', "{$texto}%");
+            })
+            ->orderByDesc('fecha_ingreso')
+            ->limit(50)
+            ->get()
+            ->each->setAppends([]);
+    }
+
+    // Datos de la última internación con ese documento, para no volver a cargarlos al reinternar.
+    public function anterior(Request $request)
+    {
+        $paciente = Paciente::where('tipo_documento', $request->query('tipo', 'DNI'))
+            ->where('numero_documento', $request->query('numero'))
+            ->latest('fecha_ingreso')
+            ->first();
+
+        if (! $paciente) {
+            abort(404, 'No hay internaciones anteriores con ese documento.');
+        }
+
+        if ($paciente->estaInternado()) {
+            abort(422, "Ese paciente ya está internado en la cama {$paciente->cama?->numero}.");
+        }
+
+        return $paciente->setAppends([]);
+    }
+
+    // Ficha del paciente con su cama, sala, controles, medicación e internaciones anteriores.
+    // Un paciente internado solo lo ve el personal de su sala; el historial de los dados de alta
+    // lo puede consultar cualquier médico o enfermero, por si el paciente vuelve en otra sala.
     public function show(Request $request, Paciente $paciente)
     {
         $paciente->load([
@@ -20,9 +62,11 @@ class PacienteController extends Controller
             'medicaciones',
         ]);
 
-        if ($paciente->cama) {
+        if ($paciente->estaInternado() && $paciente->cama) {
             $this->verificarAcceso($request, $paciente->cama);
         }
+
+        $paciente->setAttribute('internaciones_anteriores', $paciente->otrasInternaciones());
 
         return $paciente;
     }
@@ -42,6 +86,8 @@ class PacienteController extends Controller
             abort(422, 'La cama no está libre.');
         }
 
+        $this->verificarDocumento($datos);
+
         $paciente = Paciente::create($datos + ['fecha_ingreso' => now()]);
 
         return response()->json($paciente->load('cama.sala'), 201);
@@ -52,7 +98,9 @@ class PacienteController extends Controller
     {
         $this->verificarInternado($request, $paciente);
 
-        $paciente->update($request->validate($this->reglas(), $this->mensajes()));
+        $datos = $request->validate($this->reglas(), $this->mensajes());
+        $this->verificarDocumento($datos, $paciente);
+        $paciente->update($datos);
 
         return $paciente->load('cama.sala');
     }
@@ -95,11 +143,37 @@ class PacienteController extends Controller
         return $paciente->fresh()->load('cama.sala');
     }
 
+    // El mismo documento no puede estar internado dos veces a la vez.
+    private function verificarDocumento(array &$datos, ?Paciente $actual = null): void
+    {
+        if (empty($datos['numero_documento'])) {
+            $datos['tipo_documento'] = null;
+            $datos['numero_documento'] = null;
+
+            return;
+        }
+
+        $datos['tipo_documento'] ??= 'DNI';
+
+        $otro = Paciente::where('tipo_documento', $datos['tipo_documento'])
+            ->where('numero_documento', $datos['numero_documento'])
+            ->whereNull('fecha_alta')
+            ->when($actual, fn ($query) => $query->where('id', '!=', $actual->id))
+            ->with('cama')
+            ->first();
+
+        if ($otro) {
+            abort(422, "Ya hay un paciente internado con ese documento (cama {$otro->cama?->numero}).");
+        }
+    }
+
     private function reglas(): array
     {
         return [
             'nombre' => ['required', 'string', 'max:80'],
             'apellido' => ['required', 'string', 'max:80'],
+            'tipo_documento' => ['nullable', Rule::in(Paciente::DOCUMENTOS)],
+            'numero_documento' => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9.\-]+$/'],
             'fecha_nacimiento' => ['required', 'date', 'before_or_equal:today'],
             'peso' => ['nullable', 'numeric', 'min:0.3', 'max:200'],
             'diagnostico' => ['required', 'string', 'max:200'],
@@ -127,6 +201,8 @@ class PacienteController extends Controller
             'diagnostico.required' => 'Ingresá el diagnóstico.',
             'aislamiento.required' => 'Elegí el tipo de aislamiento.',
             'aislamiento.in' => 'El tipo de aislamiento no es válido.',
+            'tipo_documento.in' => 'El tipo de documento no es válido.',
+            'numero_documento.regex' => 'El documento solo puede tener letras, números, puntos o guiones.',
             'max' => 'El texto es demasiado largo.',
         ];
     }

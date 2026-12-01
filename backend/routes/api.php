@@ -19,13 +19,17 @@ Route::middleware('auth:sanctum')->group(function () {
     // Cualquier usuario puede ver las salas y sus camas.
     Route::get('/salas', [SalaController::class, 'index']);
     Route::get('/salas/{sala}', [SalaController::class, 'show']);
-    Route::get('/pacientes/{paciente}', [PacienteController::class, 'show']);
 
     // Cualquier rol puede cambiar el estado de una cama de su sala.
     Route::put('/camas/{cama}', [CamaController::class, 'update']);
 
-    // Controles: los registran médico y enfermero.
-    Route::post('/pacientes/{paciente}/controles', [ControlController::class, 'store'])->middleware('role:medico,enfermero');
+    // Lo clínico (ver pacientes, buscarlos y registrar controles) es para médico y enfermero.
+    Route::middleware('role:medico,enfermero')->group(function () {
+        Route::get('/pacientes', [PacienteController::class, 'index']);
+        Route::get('/pacientes/anterior', [PacienteController::class, 'anterior']);
+        Route::get('/pacientes/{paciente}', [PacienteController::class, 'show']);
+        Route::post('/pacientes/{paciente}/controles', [ControlController::class, 'store']);
+    });
 
     // Internar, editar, cambiar de cama, dar el alta e indicar medicación: solo el médico.
     Route::middleware('role:medico')->group(function () {
