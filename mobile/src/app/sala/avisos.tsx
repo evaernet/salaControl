@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { parseApiError } from '@/api/errors';
 import { ErrorBanner } from '@/components/ui/ErrorBanner';
 import { Screen } from '@/components/ui/Screen';
-import { colors, radius, shadow } from '@/constants/theme';
+import { borde, colors, radius } from '@/constants/theme';
 import { salaService } from '@/services/salaService';
 import type { Paciente } from '@/types/paciente';
 import type { Cama, Sala } from '@/types/sala';
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 5,
     borderLeftColor: colors.danger,
     padding: 14,
-    ...shadow,
+    ...borde,
   },
   presionado: {
     opacity: 0.7,

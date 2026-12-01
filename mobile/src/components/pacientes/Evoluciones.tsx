@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
-import { colors, radius, shadow } from '@/constants/theme';
+import { borde, colors, radius } from '@/constants/theme';
 import type { Evolucion } from '@/types/paciente';
 import { fechaLegible } from '@/utils/fechas';
 
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius,
     padding: 16,
-    ...shadow,
+    ...borde,
   },
   titulo: {
     fontSize: 17,

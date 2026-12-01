@@ -9,7 +9,7 @@ import { ErrorBanner } from '@/components/ui/ErrorBanner';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { Screen } from '@/components/ui/Screen';
 import { TextField } from '@/components/ui/TextField';
-import { colors, radius, shadow } from '@/constants/theme';
+import { borde, colors, radius } from '@/constants/theme';
 import { pacienteService } from '@/services/pacienteService';
 import type { Paciente } from '@/types/paciente';
 import { aFechaHora, diaDeInternacion, edad, UN_DIA } from '@/utils/fechas';
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius,
     padding: 16,
-    ...shadow,
+    ...borde,
   },
   nombre: {
     fontSize: 20,

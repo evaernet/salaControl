@@ -9,7 +9,7 @@ import { ErrorBanner } from '@/components/ui/ErrorBanner';
 import { Opciones } from '@/components/ui/Opciones';
 import { TextField } from '@/components/ui/TextField';
 import { GRAVEDADES, GRAVEDADES_LISTA } from '@/constants/pase';
-import { colors, radius, shadow } from '@/constants/theme';
+import { borde, colors, radius } from '@/constants/theme';
 import { pacienteService } from '@/services/pacienteService';
 import type { Gravedad, Paciente } from '@/types/paciente';
 import { diaDeInternacion, edad } from '@/utils/fechas';
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     borderRadius: radius,
     borderLeftWidth: 5,
     padding: 14,
-    ...shadow,
+    ...borde,
   },
   encabezado: {
     flexDirection: 'row',

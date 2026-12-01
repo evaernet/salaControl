@@ -3,7 +3,7 @@ import { useRouter, type Href } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, shadow } from '@/constants/theme';
+import { borde, colors, radius } from '@/constants/theme';
 
 const ACCESOS: { texto: string; icono: ComponentProps<typeof Ionicons>['name']; ruta: Href; color: string }[] = [
   { texto: 'Avisos', icono: 'notifications', ruta: '/sala/avisos', color: colors.danger },
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius,
     paddingVertical: 12,
-    ...shadow,
+    ...borde,
   },
   presionado: {
     opacity: 0.7,
