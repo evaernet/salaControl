@@ -99,6 +99,7 @@ export function PacienteForm({ paciente, submitLabel, onSubmit }: PacienteFormPr
       // El diagnóstico y el peso son de esta internación: se cargan de nuevo.
       setDatos({ ...desdePaciente(previo), diagnostico: '', peso: '' });
       setParentesco(previo.acompanante_parentesco);
+      setAislamiento(previo.aislamiento);
       setAnterior(`Ya estuvo internado (ingreso ${fechaLegible(previo.fecha_ingreso)}). Se completaron sus datos: revisalos.`);
       setMensaje(null);
     } catch (e) {
