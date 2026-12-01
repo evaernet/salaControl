@@ -70,7 +70,7 @@ class Medicacion extends Model
         return ! $fuera && abs($exacta->diffInSeconds($momento)) <= 60 ? $exacta : null;
     }
 
-    // Las dosis de las últimas 12 horas y las próximas 12, con lo que pasó en cada una.
+    // Las dosis de las últimas 24 horas (las mismas que revisa la alerta) y las próximas 12, con lo que pasó en cada una.
     public function agenda(): array
     {
         if ($this->suspendida) {
@@ -88,7 +88,7 @@ class Medicacion extends Model
                 'hora_real' => $registro?->hora_real?->format('Y-m-d H:i'),
                 'registrada_por' => $registro?->user ? "{$registro->user->nombre} {$registro->user->apellido}" : null,
             ];
-        }, $this->horarios(now()->subHours(12), now()->addHours(12)));
+        }, $this->horarios(now()->subDay(), now()->addHours(12)));
     }
 
     // Dosis de las últimas 24 horas que pasaron hace más de una hora sin registrarse.

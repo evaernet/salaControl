@@ -63,7 +63,7 @@ export function MedicacionLista({ pacienteId, medicaciones, esMedico, internado,
                 {m.via} · cada {m.cada_horas} h · {diaDeTratamiento(m)}
               </Text>
               {m.agenda ? (
-                m.agenda.map((dosis) => (
+                m.agenda.filter(mostrarDosis).map((dosis) => (
                   <HorarioDosis
                     key={dosis.programada}
                     medicacionId={m.id}
@@ -107,6 +107,11 @@ export function MedicacionLista({ pacienteId, medicaciones, esMedico, internado,
       ) : null}
     </View>
   );
+}
+
+// Las ya registradas de hace más de 12 horas no hace falta verlas; las pendientes sí.
+function mostrarDosis(dosis: Dosis): boolean {
+  return dosis.estado === 'pendiente' || aFechaHora(dosis.programada).getTime() > Date.now() - 12 * UNA_HORA;
 }
 
 // Un horario de la medicación. Si ya es la hora y no se registró, muestra los botones.

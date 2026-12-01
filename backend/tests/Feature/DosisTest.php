@@ -48,10 +48,11 @@ class DosisTest extends TestCase
 
         $this->getJson("/api/pacientes/{$this->paciente->id}")
             ->assertOk()
-            ->assertJsonPath('medicaciones.0.agenda.0.programada', '2026-12-01 00:00')
+            ->assertJsonPath('medicaciones.0.agenda.0.programada', '2026-11-30 16:00')
             ->assertJsonPath('medicaciones.0.agenda.0.estado', 'pendiente')
-            ->assertJsonPath('medicaciones.0.agenda.1.programada', '2026-12-01 08:00')
-            ->assertJsonPath('medicaciones.0.agenda.2.programada', '2026-12-01 16:00');
+            ->assertJsonPath('medicaciones.0.agenda.1.programada', '2026-12-01 00:00')
+            ->assertJsonPath('medicaciones.0.agenda.2.programada', '2026-12-01 08:00')
+            ->assertJsonPath('medicaciones.0.agenda.3.programada', '2026-12-01 16:00');
     }
 
     public function test_enfermero_registra_una_dosis_administrada(): void
@@ -64,8 +65,8 @@ class DosisTest extends TestCase
             ->assertJsonPath('hora_real', '2026-12-01 10:30');
 
         $this->getJson("/api/pacientes/{$this->paciente->id}")
-            ->assertJsonPath('medicaciones.0.agenda.1.estado', 'administrada')
-            ->assertJsonPath('medicaciones.0.agenda.1.registrada_por', 'Ana Ríos');
+            ->assertJsonPath('medicaciones.0.agenda.2.estado', 'administrada')
+            ->assertJsonPath('medicaciones.0.agenda.2.registrada_por', 'Ana Ríos');
     }
 
     public function test_corregir_una_dosis_ya_registrada(): void
