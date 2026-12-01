@@ -156,6 +156,8 @@ export function PacienteForm({ paciente, submitLabel, onSubmit }: PacienteFormPr
         value={datos.numero_documento}
         onChangeText={(t) => cambiar('numero_documento', t)}
         onEndEditing={buscarAnterior}
+        onSubmitEditing={buscarAnterior}
+        returnKeyType="search"
         error={errores.numero_documento}
         keyboardType={tipoDocumento === 'DNI' ? 'number-pad' : 'default'}
         autoCapitalize="characters"
