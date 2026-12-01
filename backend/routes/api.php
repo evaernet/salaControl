@@ -29,6 +29,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/pacientes/anterior', [PacienteController::class, 'anterior']);
         Route::get('/pacientes/{paciente}', [PacienteController::class, 'show']);
         Route::post('/pacientes/{paciente}/controles', [ControlController::class, 'store']);
+        Route::post('/medicaciones/{medicacion}/dosis', [MedicacionController::class, 'registrarDosis']);
     });
 
     // Internar, editar, cambiar de cama, dar el alta e indicar medicación: solo el médico.

@@ -58,7 +58,7 @@ class AlertaTest extends TestCase
             'cada_horas' => 8, 'dias' => 7, 'inicio' => now()->subDays(6)->subHour(),
         ]);
 
-        $this->assertSame(['Último día de Amoxicilina'], $this->paciente->fresh()->alertas);
+        $this->assertContains('Último día de Amoxicilina', $this->paciente->fresh()->alertas);
     }
 
     public function test_dado_de_alta_no_tiene_alertas(): void

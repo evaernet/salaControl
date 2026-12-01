@@ -73,7 +73,8 @@ class Paciente extends Model
 
     // Avisos para el personal, calculados con los datos del momento:
     // fiebre o temperatura baja en el último control, control atrasado
-    // (más de 6 horas, son 4 por día) y medicación en su último día.
+    // (más de 6 horas, son 4 por día), dosis que pasaron hace más de una hora
+    // sin registrar y medicación en su último día.
     public function getAlertasAttribute(): array
     {
         if (! $this->estaInternado()) {
@@ -97,6 +98,11 @@ class Paciente extends Model
         }
 
         foreach ($this->medicaciones as $medicacion) {
+            $vencidas = $medicacion->dosisVencidas();
+            if ($vencidas) {
+                $alertas[] = "Dosis sin registrar: {$medicacion->nombre} ".end($vencidas)->format('H:i');
+            }
+
             if ($medicacion->estaActiva() && $medicacion->fin()?->lessThan(now()->addDay())) {
                 $alertas[] = "Último día de {$medicacion->nombre}";
             }

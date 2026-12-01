@@ -59,13 +59,14 @@ class PacienteController extends Controller
         $paciente->load([
             'cama.sala',
             'controles' => fn ($query) => $query->limit(20)->with('user:id,nombre,apellido'),
-            'medicaciones',
+            'medicaciones.registros' => fn ($registros) => $registros->where('programada', '>=', now()->subDay())->with('user:id,nombre,apellido'),
         ]);
 
         if ($paciente->estaInternado() && $paciente->cama) {
             $this->verificarAcceso($request, $paciente->cama);
         }
 
+        $paciente->medicaciones->each(fn ($medicacion) => $medicacion->setAttribute('agenda', $medicacion->agenda()));
         $paciente->setAttribute('internaciones_anteriores', $paciente->otrasInternaciones());
 
         return $paciente;
