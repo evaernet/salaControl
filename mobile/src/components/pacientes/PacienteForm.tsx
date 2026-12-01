@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
 
 import { parseApiError } from '@/api/errors';
 import { Button } from '@/components/ui/Button';
@@ -6,15 +7,19 @@ import { ErrorBanner } from '@/components/ui/ErrorBanner';
 import { Opciones } from '@/components/ui/Opciones';
 import { TextField } from '@/components/ui/TextField';
 import { AISLAMIENTOS, AISLAMIENTOS_LISTA } from '@/constants/camas';
-import type { DatosPaciente } from '@/services/pacienteService';
-import type { Aislamiento, Paciente } from '@/types/paciente';
+import { colors } from '@/constants/theme';
+import { pacienteService, type DatosPaciente } from '@/services/pacienteService';
+import type { Aislamiento, Paciente, TipoDocumento } from '@/types/paciente';
+import { edad, fechaLegible } from '@/utils/fechas';
 
+const DOCUMENTOS: TipoDocumento[] = ['DNI', 'Pasaporte', 'Otro'];
 const PARENTESCOS = ['Madre', 'Padre', 'Abuela', 'Abuelo', 'Tía', 'Tío', 'Tutor/a', 'Otro'];
 
 // Lo que se escribe en el formulario (todo texto, como lo tipea el usuario).
 const VACIO = {
   nombre: '',
   apellido: '',
+  numero_documento: '',
   fecha_nacimiento: '',
   peso: '',
   diagnostico: '',
@@ -26,7 +31,7 @@ const VACIO = {
 };
 
 type Campos = typeof VACIO;
-type Errores = Partial<Record<keyof Campos | 'aislamiento' | 'acompanante_parentesco', string>>;
+type Errores = Partial<Record<keyof Campos | 'tipo_documento' | 'aislamiento' | 'acompanante_parentesco', string>>;
 
 // Mientras se escribe la fecha, pone las barras solas: "10032022" -> "10/03/2022".
 function conBarras(texto: string): string {
@@ -48,6 +53,7 @@ function desdePaciente(p: Paciente): Campos {
   return {
     nombre: p.nombre,
     apellido: p.apellido,
+    numero_documento: p.numero_documento ?? '',
     fecha_nacimiento: `${dia}/${mes}/${anio}`,
     peso: p.peso ? String(p.peso).replace('.', ',') : '',
     diagnostico: p.diagnostico,
@@ -69,15 +75,37 @@ interface PacienteFormProps {
 // Formulario para internar y para editar un paciente.
 export function PacienteForm({ paciente, submitLabel, onSubmit }: PacienteFormProps) {
   const [datos, setDatos] = useState<Campos>(paciente ? desdePaciente(paciente) : VACIO);
+  const [tipoDocumento, setTipoDocumento] = useState<TipoDocumento>(paciente?.tipo_documento ?? 'DNI');
   const [aislamiento, setAislamiento] = useState<Aislamiento>(paciente?.aislamiento ?? 'contacto');
   const [parentesco, setParentesco] = useState<string | null>(paciente?.acompanante_parentesco ?? null);
   const [errores, setErrores] = useState<Errores>({});
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  // Aviso cuando se completan los datos de una internación anterior.
+  const [anterior, setAnterior] = useState<string | null>(null);
 
   function cambiar(campo: keyof Campos, valor: string) {
     setDatos({ ...datos, [campo]: valor });
     setErrores({ ...errores, [campo]: undefined });
+  }
+
+  // Al terminar de escribir el documento, busca si ya estuvo internado y completa sus datos.
+  async function buscarAnterior() {
+    const numero = datos.numero_documento.trim();
+    if (paciente || numero.length < 6) return;
+
+    try {
+      const previo = await pacienteService.anterior(tipoDocumento, numero);
+      // El diagnóstico y el peso son de esta internación: se cargan de nuevo.
+      setDatos({ ...desdePaciente(previo), diagnostico: '', peso: '' });
+      setParentesco(previo.acompanante_parentesco);
+      setAnterior(`Ya estuvo internado (ingreso ${fechaLegible(previo.fecha_ingreso)}). Se completaron sus datos: revisalos.`);
+      setMensaje(null);
+    } catch (e) {
+      const error = parseApiError(e);
+      // 404 = primera vez que se interna, no es un error.
+      if (error.status !== 404) setMensaje(error.message);
+    }
   }
 
   async function guardar() {
@@ -98,6 +126,7 @@ export function PacienteForm({ paciente, submitLabel, onSubmit }: PacienteFormPr
     try {
       await onSubmit({
         ...datos,
+        tipo_documento: tipoDocumento,
         fecha_nacimiento: fecha,
         peso: datos.peso ? Number(datos.peso.replace(',', '.')) : null,
         aislamiento,
@@ -115,6 +144,25 @@ export function PacienteForm({ paciente, submitLabel, onSubmit }: PacienteFormPr
     <>
       <ErrorBanner message={mensaje} />
 
+      <Opciones
+        label="Documento"
+        opciones={DOCUMENTOS.map((d) => ({ valor: d, texto: d }))}
+        valor={tipoDocumento}
+        onChange={setTipoDocumento}
+        error={errores.tipo_documento}
+      />
+      <TextField
+        label="Número de documento"
+        value={datos.numero_documento}
+        onChangeText={(t) => cambiar('numero_documento', t)}
+        onEndEditing={buscarAnterior}
+        error={errores.numero_documento}
+        keyboardType={tipoDocumento === 'DNI' ? 'number-pad' : 'default'}
+        autoCapitalize="characters"
+        hint={paciente ? undefined : 'Si ya estuvo internado, se completan sus datos.'}
+      />
+      {anterior ? <Text style={styles.anterior}>{anterior}</Text> : null}
+
       <TextField label="Nombre" value={datos.nombre} onChangeText={(t) => cambiar('nombre', t)} error={errores.nombre} autoCapitalize="words" />
       <TextField label="Apellido" value={datos.apellido} onChangeText={(t) => cambiar('apellido', t)} error={errores.apellido} autoCapitalize="words" />
       <TextField
@@ -125,7 +173,11 @@ export function PacienteForm({ paciente, submitLabel, onSubmit }: PacienteFormPr
         placeholder="DD/MM/AAAA"
         keyboardType="number-pad"
         maxLength={10}
-        hint="Escribí solo los números, las barras se ponen solas."
+        hint={
+          fechaParaApi(datos.fecha_nacimiento)
+            ? `Edad: ${edad(fechaParaApi(datos.fecha_nacimiento) ?? '')}`
+            : 'Escribí solo los números, las barras se ponen solas.'
+        }
       />
       <TextField
         label="Peso (kg)"
@@ -188,3 +240,11 @@ export function PacienteForm({ paciente, submitLabel, onSubmit }: PacienteFormPr
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  anterior: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.success,
+  },
+});
