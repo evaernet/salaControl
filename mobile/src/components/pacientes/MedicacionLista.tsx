@@ -10,7 +10,7 @@ import { colors, radius, borde } from '@/constants/theme';
 import { pacienteService } from '@/services/pacienteService';
 import type { Dosis, EstadoDosis, Medicacion } from '@/types/paciente';
 import { confirmar } from '@/utils/confirm';
-import { aFechaHora } from '@/utils/fechas';
+import { aFechaHora, horaConDia } from '@/utils/fechas';
 import { diaDeTratamiento, estaActiva, proximasDosis } from '@/utils/medicacion';
 
 const VIAS = ['Oral', 'Endovenosa', 'Intramuscular', 'Subcutánea', 'Inhalatoria', 'Tópica'];
@@ -128,7 +128,7 @@ function HorarioDosis({
 }) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const hora = dosis.programada.slice(11, 16);
+  const hora = horaConDia(dosis.programada);
   const estado = ESTADOS[dosis.estado];
   // Se puede registrar desde una hora antes.
   const esHora = aFechaHora(dosis.programada).getTime() - Date.now() <= UNA_HORA;
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   dosisHora: {
-    width: 46,
+    minWidth: 46,
     fontSize: 15,
     fontWeight: '700',
     color: colors.text,

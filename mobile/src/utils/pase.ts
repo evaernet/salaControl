@@ -1,14 +1,20 @@
 import type { Pase } from '@/services/pacienteService';
 import type { Paciente } from '@/types/paciente';
 
-import { diaDeInternacion, edad, fechaLegible } from './fechas';
+import { aFechaHora, diaDeInternacion, edad, fechaLegible, horaConDia } from './fechas';
 import { grados } from './numeros';
 
-// Dosis que todavía no se registraron (las que ya pasaron y las que vienen).
+// Por cada medicación: las dosis atrasadas sin registrar y la próxima.
 export function dosisPendientes(paciente: Paciente): string[] {
-  return (paciente.medicaciones ?? []).flatMap((m) =>
-    (m.agenda ?? []).filter((d) => d.estado === 'pendiente').map((d) => `${m.nombre} ${d.programada.slice(11, 16)}`),
-  );
+  return (paciente.medicaciones ?? []).flatMap((m) => {
+    const pendientes = (m.agenda ?? []).filter((d) => d.estado === 'pendiente');
+    const atrasadas = pendientes.filter((d) => aFechaHora(d.programada).getTime() <= Date.now());
+    const proxima = pendientes.find((d) => aFechaHora(d.programada).getTime() > Date.now());
+    return [
+      ...atrasadas.map((d) => `${m.nombre} ${horaConDia(d.programada)} (atrasada)`),
+      ...(proxima ? [`${m.nombre} ${horaConDia(proxima.programada)}`] : []),
+    ];
+  });
 }
 
 // El pase en texto, para mandarlo por WhatsApp o correo.

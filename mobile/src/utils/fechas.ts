@@ -44,3 +44,14 @@ export function fechaLegible(texto: string): string {
   const hora = texto.slice(11, 16);
   return `${dia}/${mes}/${anio}${hora ? ` ${hora}` : ''}`;
 }
+
+// "2026-10-26 08:00" -> "08:00", con "ayer" o "mañana" si no es de hoy.
+export function horaConDia(texto: string): string {
+  const hora = texto.slice(11, 16);
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  const dias = Math.round((aFecha(texto).getTime() - hoy.getTime()) / UN_DIA);
+  if (dias === -1) return `ayer ${hora}`;
+  if (dias === 1) return `mañana ${hora}`;
+  return hora;
+}
