@@ -8,12 +8,22 @@ import { Opciones } from '@/components/ui/Opciones';
 import { TextField } from '@/components/ui/TextField';
 import { colors, radius, borde } from '@/constants/theme';
 import { pacienteService } from '@/services/pacienteService';
-import type { Medicacion } from '@/types/paciente';
+import type { Dosis, EstadoDosis, Medicacion } from '@/types/paciente';
 import { confirmar } from '@/utils/confirm';
+import { aFechaHora } from '@/utils/fechas';
 import { diaDeTratamiento, estaActiva, proximasDosis } from '@/utils/medicacion';
 
 const VIAS = ['Oral', 'Endovenosa', 'Intramuscular', 'Subcutánea', 'Inhalatoria', 'Tópica'];
 const FRECUENCIAS = [4, 6, 8, 12, 24];
+const UNA_HORA = 60 * 60 * 1000;
+
+// Cómo se muestra cada estado de una dosis.
+const ESTADOS: Record<EstadoDosis, { texto: string; color: string }> = {
+  pendiente: { texto: 'Pendiente', color: colors.muted },
+  administrada: { texto: 'Administrada', color: colors.success },
+  rechazada: { texto: 'Rechazada', color: colors.danger },
+  suspendida: { texto: 'Suspendida', color: colors.accent },
+};
 
 interface MedicacionListaProps {
   pacienteId: number;
@@ -52,7 +62,19 @@ export function MedicacionLista({ pacienteId, medicaciones, esMedico, internado,
               <Text style={styles.detalle}>
                 {m.via} · cada {m.cada_horas} h · {diaDeTratamiento(m)}
               </Text>
-              {proximas.length > 0 ? <Text style={styles.proximas}>Próximas dosis: {proximas.join(', ')}</Text> : null}
+              {m.agenda ? (
+                m.agenda.map((dosis) => (
+                  <HorarioDosis
+                    key={dosis.programada}
+                    medicacionId={m.id}
+                    dosis={dosis}
+                    puedeRegistrar={internado}
+                    onCambio={onCambio}
+                  />
+                ))
+              ) : proximas.length > 0 ? (
+                <Text style={styles.proximas}>Próximas dosis: {proximas.join(', ')}</Text>
+              ) : null}
             </View>
             {esMedico && internado ? (
               <Pressable onPress={() => suspender(m)} hitSlop={8}>
@@ -84,6 +106,69 @@ export function MedicacionLista({ pacienteId, medicaciones, esMedico, internado,
         )
       ) : null}
     </View>
+  );
+}
+
+// Un horario de la medicación. Si ya es la hora y no se registró, muestra los botones.
+function HorarioDosis({
+  medicacionId,
+  dosis,
+  puedeRegistrar,
+  onCambio,
+}: {
+  medicacionId: number;
+  dosis: Dosis;
+  puedeRegistrar: boolean;
+  onCambio: () => void;
+}) {
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const hora = dosis.programada.slice(11, 16);
+  const estado = ESTADOS[dosis.estado];
+  // Se puede registrar desde una hora antes.
+  const esHora = aFechaHora(dosis.programada).getTime() - Date.now() <= UNA_HORA;
+  const atrasada = dosis.estado === 'pendiente' && aFechaHora(dosis.programada).getTime() + UNA_HORA < Date.now();
+
+  async function registrar(nuevo: Exclude<EstadoDosis, 'pendiente'>) {
+    setGuardando(true);
+    try {
+      await pacienteService.registrarDosis(medicacionId, dosis.programada, nuevo);
+      onCambio();
+    } catch (e) {
+      setError(parseApiError(e).message);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <View style={styles.dosis}>
+      <View style={styles.dosisFila}>
+        <Text style={[styles.dosisHora, atrasada && { color: colors.danger }]}>{hora}</Text>
+        {dosis.estado === 'pendiente' && esHora && puedeRegistrar ? (
+          <View style={styles.dosisBotones}>
+            <BotonDosis texto="Dada" color={colors.success} onPress={() => registrar('administrada')} disabled={guardando} />
+            <BotonDosis texto="Rechazó" color={colors.danger} onPress={() => registrar('rechazada')} disabled={guardando} />
+            <BotonDosis texto="No se dio" color={colors.accent} onPress={() => registrar('suspendida')} disabled={guardando} />
+          </View>
+        ) : (
+          <Text style={[styles.dosisEstado, { color: estado.color }]}>
+            {estado.texto}
+            {dosis.hora_real ? ` ${dosis.hora_real.slice(11, 16)}` : ''}
+            {dosis.registrada_por ? ` · ${dosis.registrada_por}` : ''}
+          </Text>
+        )}
+      </View>
+      {error ? <Text style={styles.dosisError}>{error}</Text> : null}
+    </View>
+  );
+}
+
+function BotonDosis({ texto, color, onPress, disabled }: { texto: string; color: string; onPress: () => void; disabled: boolean }) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled} style={[styles.botonDosis, { borderColor: color }, disabled && styles.apagado]}>
+      <Text style={[styles.botonDosisTexto, { color }]}>{texto}</Text>
+    </Pressable>
   );
 }
 
@@ -204,6 +289,49 @@ const styles = StyleSheet.create({
   anteriores: {
     fontSize: 13,
     color: colors.muted,
+  },
+  dosis: {
+    gap: 2,
+    marginTop: 4,
+  },
+  dosisFila: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  dosisHora: {
+    width: 46,
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  dosisEstado: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  dosisBotones: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 6,
+  },
+  botonDosis: {
+    flexGrow: 1,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderRadius: 8,
+    paddingVertical: 6,
+  },
+  botonDosisTexto: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  apagado: {
+    opacity: 0.5,
+  },
+  dosisError: {
+    fontSize: 13,
+    color: colors.danger,
   },
   formulario: {
     gap: 12,
