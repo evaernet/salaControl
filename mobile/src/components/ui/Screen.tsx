@@ -21,18 +21,25 @@ export function Screen({ children, header, edges = ['top', 'bottom'], contentSty
 
   // Cuando aparece el teclado, sube la pantalla hasta el campo que se está escribiendo.
   useEffect(() => {
+    let espera: ReturnType<typeof setTimeout>;
     const sub = Keyboard.addListener('keyboardDidShow', () => {
-      const campo = TextInput.State.currentlyFocusedInput();
-      const scroll = scrollRef.current;
-      const contenido = contenidoRef.current;
-      if (!campo || !scroll || !contenido) return;
-      campo.measureLayout(
-        contenido,
-        (_x, y) => scroll.scrollTo({ y: Math.max(0, y - 120), animated: true }),
-        () => {},
-      );
+      // Se espera un momento a que la pantalla se achique por el teclado; si no, no llega hasta el campo.
+      espera = setTimeout(() => {
+        const campo = TextInput.State.currentlyFocusedInput();
+        const scroll = scrollRef.current;
+        const contenido = contenidoRef.current;
+        if (!campo || !scroll || !contenido) return;
+        campo.measureLayout(
+          contenido,
+          (_x, y) => scroll.scrollTo({ y: Math.max(0, y - 120), animated: true }),
+          () => {},
+        );
+      }, 250);
     });
-    return () => sub.remove();
+    return () => {
+      sub.remove();
+      clearTimeout(espera);
+    };
   }, []);
 
   return (
