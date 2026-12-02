@@ -76,33 +76,44 @@ export default function SalaScreen() {
   }
 
   const camas = sala.camas ?? [];
+  const ocupadas = camas.filter((c) => c.paciente).length;
 
   return (
     <Screen edges={['bottom']}>
       <Stack.Screen options={{ title: sala.nombre }} />
       <ErrorBanner message={error} />
 
-      <Text style={styles.summary}>{camas.length === 1 ? '1 cama' : `${camas.length} camas`}</Text>
+      <Text style={styles.summary}>
+        {camas.length === 1 ? '1 cama' : `${camas.length} camas`}
+        {ocupadas > 0 ? ` · ${ocupadas} con paciente` : ''}
+      </Text>
 
       {camas.map((cama) => (
         <View key={cama.id} style={styles.cama}>
           <View style={styles.camaHeader}>
             <Text style={styles.camaTitle}>Cama {cama.numero}</Text>
-            <Pressable onPress={() => quitarCama(cama)} disabled={ocupado} hitSlop={10} accessibilityLabel={`Quitar cama ${cama.numero}`}>
-              <Ionicons name="trash-outline" size={20} color={colors.muted} />
-            </Pressable>
+            {/* Una cama con paciente no se quita ni cambia de estado: primero el médico le da el alta. */}
+            {cama.paciente ? null : (
+              <Pressable onPress={() => quitarCama(cama)} disabled={ocupado} hitSlop={10} accessibilityLabel={`Quitar cama ${cama.numero}`}>
+                <Ionicons name="trash-outline" size={20} color={colors.muted} />
+              </Pressable>
+            )}
           </View>
-          <View style={styles.estados}>
-            {ESTADOS_LISTA.map((estado) => (
-              <EstadoBoton
-                key={estado}
-                estado={estado}
-                elegido={cama.estado === estado}
-                disabled={ocupado}
-                onPress={() => hacer(() => salaService.cambiarEstado(cama.id, estado))}
-              />
-            ))}
-          </View>
+          {cama.paciente ? (
+            <Text style={styles.ocupada}>Ocupada: tiene un paciente internado</Text>
+          ) : (
+            <View style={styles.estados}>
+              {ESTADOS_LISTA.map((estado) => (
+                <EstadoBoton
+                  key={estado}
+                  estado={estado}
+                  elegido={cama.estado === estado}
+                  disabled={ocupado}
+                  onPress={() => hacer(() => salaService.cambiarEstado(cama.id, estado))}
+                />
+              ))}
+            </View>
+          )}
         </View>
       ))}
 
@@ -162,6 +173,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: colors.text,
+  },
+  ocupada: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.brand,
   },
   estados: {
     flexDirection: 'row',
