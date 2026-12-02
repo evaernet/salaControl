@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@/constants/theme';
@@ -20,7 +20,8 @@ export function Screen({ children, header, edges = ['top', 'bottom'], contentSty
   return (
     <SafeAreaView style={styles.safe} edges={header ? ['bottom'] : edges}>
       {header ? <View style={[styles.header, { paddingTop: insets.top + spacing.xl }]}>{header}</View> : null}
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {/* En Android la app va debajo del teclado (pantalla completa), así que también hay que correrla. */}
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView contentContainerStyle={[styles.content, contentStyle]} keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
